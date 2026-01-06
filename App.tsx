@@ -4,7 +4,7 @@ import { CampaignDisplay } from './components/CampaignDisplay';
 import { ProjectDashboard } from './components/ProjectDashboard';
 import { UserInputs, GeneratedCampaign, Project } from './types';
 import { generateCampaign } from './services/geminiService';
-import { Zap } from 'lucide-react';
+import { Megaphone } from 'lucide-react';
 
 const initialInputs: UserInputs = {
   projectName: '',
@@ -186,9 +186,9 @@ const App: React.FC = () => {
             onClick={() => setView('dashboard')}
           >
             <div className="bg-[#3ECF8E]/10 p-1.5 rounded-lg border border-[#3ECF8E]/20">
-              <Zap className="w-5 h-5 text-[#3ECF8E]" />
+              <Megaphone className="w-5 h-5 text-[#3ECF8E]" />
             </div>
-            <h1 className="text-xl font-bold text-white tracking-tight">AdForge <span className="text-[#3ECF8E]">AI</span></h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">CrestPoint AI <span className="text-[#3ECF8E]">AdForge</span></h1>
           </div>
           <div className="text-sm text-[#a1a1aa] font-medium hidden sm:block">
             Performance Marketing Generator
@@ -239,7 +239,7 @@ const App: React.FC = () => {
       {/* Footer */}
       <footer className="bg-[#1c1c1c] border-t border-[#27272a] py-8 mt-auto">
         <div className="max-w-7xl mx-auto px-4 text-center text-[#52525b] text-sm">
-          <p>&copy; {new Date().getFullYear()} AdForge AI. Powered by Google Gemini.</p>
+          <p>&copy; {new Date().getFullYear()} CrestPoint AI AdForge. Powered by Google Gemini.</p>
         </div>
       </footer>
     </div>

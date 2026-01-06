@@ -87,7 +87,7 @@ const BRAND_TONES = [
   "Bold / Disruptive"
 ];
 
-const AVAILABLE_PLATFORMS = ["Google Ads", "LinkedIn Ads"];
+const AVAILABLE_PLATFORMS = ["Google Ads", "LinkedIn Ads", "Email Campaign"];
 
 export const InputForm: React.FC<InputFormProps> = ({ inputs, setInputs, onSubmit, onSaveDraft, onBack, isLoading }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);

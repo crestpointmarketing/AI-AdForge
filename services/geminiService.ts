@@ -33,8 +33,10 @@ const googleAdsSchema: Schema = {
         in_market: { type: Type.ARRAY, items: { type: Type.STRING } },
         affinity: { type: Type.ARRAY, items: { type: Type.STRING } },
         demographics: { type: Type.ARRAY, items: { type: Type.STRING } },
+        life_events: { type: Type.ARRAY, items: { type: Type.STRING } },
+        strategic_note: { type: Type.STRING, description: "Strategic reasoning for these audience selections" },
       },
-      required: ["in_market", "affinity", "demographics"],
+      required: ["in_market", "affinity", "demographics", "life_events", "strategic_note"],
     },
     ad_copy: {
       type: Type.OBJECT,
@@ -78,6 +80,27 @@ const linkedinAdsSchema: Schema = {
     },
   },
   required: ["targeting", "variations"],
+};
+
+const emailCampaignSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    targeting_notes: { type: Type.STRING, description: "Advice on how to find and segment the email list for these specific emails" },
+    variations: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          angle: { type: Type.STRING, description: "The psychological angle (e.g., direct, question, compliment)" },
+          subject_line: { type: Type.STRING },
+          body_text: { type: Type.STRING },
+          cta: { type: Type.STRING },
+        },
+        required: ["angle", "subject_line", "body_text", "cta"],
+      },
+    },
+  },
+  required: ["targeting_notes", "variations"],
 };
 
 const creativeAnglesSchema: Schema = {
@@ -126,6 +149,7 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
 
   const includeGoogle = inputs.platforms.includes("Google Ads");
   const includeLinkedin = inputs.platforms.includes("LinkedIn Ads");
+  const includeEmail = inputs.platforms.includes("Email Campaign");
 
   // Dynamically build the schema
   const properties: Record<string, Schema> = {
@@ -145,6 +169,11 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
     required.push("linkedin_ads");
   }
 
+  if (includeEmail) {
+    properties.email_campaign = emailCampaignSchema;
+    required.push("email_campaign");
+  }
+
   const campaignSchema: Schema = {
     type: Type.OBJECT,
     properties: properties,
@@ -162,8 +191,12 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
     3. Google Ads Descriptions: EXACTLY 5 descriptions. MAX 90 characters each.
     4. Google Ads Call to Action: Provide 1 clear CTA (e.g., "Sign Up Now", "Get Started").
     5. Keywords: You MUST provide a dedicated list of the top 10 most important keywords.
+    6. Audience Targeting: Suggest highly specific In-Market, Affinity, Demographics, and Life Events segments available in Google Ads. Provide a strategic note explaining the logic based on the user's industry and goal.
     ` : ''}
-    6. Brand Colors: Suggest a Main Color and an Accent Color (Hex codes) that fit the industry and psychology.
+    ${includeEmail ? `
+    7. Email Campaign: Generate 3 high-converting cold email variations to hook the ICP. Focus on brevity, personalization hooks, and a low-friction CTA. Use placeholders like [First Name] and [Company].
+    ` : ''}
+    8. Brand Colors: Suggest a Main Color and an Accent Color (Hex codes) that fit the industry and psychology.
     
     Output must be clean, structured JSON adhering strictly to the schema.
     Do NOT include emojis in the ad copy itself.
@@ -187,8 +220,9 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
     
     The output must define:
     - Strategy
-    ${includeGoogle ? '- Google Ads (10 top priority keywords, high/mid/long-tail lists, headlines, descriptions, CTA)' : ''}
+    ${includeGoogle ? '- Google Ads (10 top priority keywords, high/mid/long-tail lists, headlines, descriptions, CTA, and highly targeted audience segments)' : ''}
     ${includeLinkedin ? '- LinkedIn Assets (Targeting, Variations)' : ''}
+    ${includeEmail ? '- Cold Email Campaign (3 variations for outreach, targeting advice)' : ''}
     - Creative Angles
     - Brand Color Suggestions
     - Optimization (Budget split between selected platforms)

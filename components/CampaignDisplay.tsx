@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { GeneratedCampaign, LinkedInAdVariation } from '../types';
-import { CheckCircle, Copy, BarChart2, Search, Linkedin, Lightbulb, TrendingUp, Target, RefreshCw, Users, Palette, MousePointer, Download, ArrowLeft, Edit } from 'lucide-react';
+import { GeneratedCampaign, LinkedInAdVariation, EmailVariation } from '../types';
+import { CheckCircle, Copy, BarChart2, Search, Linkedin, Mail, Lightbulb, TrendingUp, Target, RefreshCw, Users, Palette, MousePointer, Download, ArrowLeft, Edit, Info, Send } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 interface CampaignDisplayProps {
@@ -30,7 +30,7 @@ const CopyButton = ({ text }: { text: string }) => {
 };
 
 export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset, onBack }) => {
-  const [activeTab, setActiveTab] = useState<'strategy' | 'google' | 'linkedin' | 'creative' | 'optimization'>('strategy');
+  const [activeTab, setActiveTab] = useState<'strategy' | 'google' | 'linkedin' | 'email' | 'creative' | 'optimization'>('strategy');
 
   // Ensure active tab is valid when data changes
   useEffect(() => {
@@ -38,6 +38,9 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
       setActiveTab('strategy');
     }
     if (activeTab === 'linkedin' && !data.linkedin_ads) {
+      setActiveTab('strategy');
+    }
+    if (activeTab === 'email' && !data.email_campaign) {
       setActiveTab('strategy');
     }
   }, [data, activeTab]);
@@ -74,7 +77,12 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
         ...data.google_ads.ad_copy.headlines.map((hl, i) => ['Google Ads', 'Ad Copy', `Headline ${i + 1}`, `"${hl}"`]),
         ['Google Ads', 'Ad Copy', 'Long Headline', `"${data.google_ads.ad_copy.long_headline}"`],
         ...data.google_ads.ad_copy.descriptions.map((desc, i) => ['Google Ads', 'Ad Copy', `Description ${i + 1}`, `"${desc}"`]),
-        ['Google Ads', 'Ad Copy', 'CTA', `"${data.google_ads.ad_copy.call_to_action}"`]
+        ['Google Ads', 'Ad Copy', 'CTA', `"${data.google_ads.ad_copy.call_to_action}"`],
+        ...data.google_ads.audience_targeting.in_market.map(item => ['Google Ads', 'Audience', 'In-Market', item]),
+        ...data.google_ads.audience_targeting.affinity.map(item => ['Google Ads', 'Audience', 'Affinity', item]),
+        ...data.google_ads.audience_targeting.demographics.map(item => ['Google Ads', 'Audience', 'Demographics', item]),
+        ...data.google_ads.audience_targeting.life_events.map(item => ['Google Ads', 'Audience', 'Life Event', item]),
+        ['Google Ads', 'Audience', 'Strategic Note', `"${data.google_ads.audience_targeting.strategic_note}"`]
       );
     }
 
@@ -85,6 +93,19 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
         ...data.linkedin_ads.targeting.industries.map(i => ['LinkedIn Ads', 'Targeting', 'Industry', `"${i}"`]),
         ...data.linkedin_ads.variations.map((v, i) => ['LinkedIn Ads', 'Ad Variation', `Variation ${i + 1} - Headline`, `"${v.short_headline}"`]),
         ...data.linkedin_ads.variations.map((v, i) => ['LinkedIn Ads', 'Ad Variation', `Variation ${i + 1} - Primary Text`, `"${v.primary_text}"`])
+      );
+    }
+
+    // Email Campaign
+    if (data.email_campaign) {
+      rows.push(
+        ['Email Campaign', 'General', 'Targeting Notes', `"${data.email_campaign.targeting_notes}"`],
+        ...data.email_campaign.variations.flatMap((v, i) => [
+          ['Email Campaign', `Variation ${i + 1}`, 'Angle', `"${v.angle}"`],
+          ['Email Campaign', `Variation ${i + 1}`, 'Subject', `"${v.subject_line}"`],
+          ['Email Campaign', `Variation ${i + 1}`, 'Body', `"${v.body_text}"`],
+          ['Email Campaign', `Variation ${i + 1}`, 'CTA', `"${v.cta}"`]
+        ])
       );
     }
 
@@ -110,6 +131,7 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
     { id: 'strategy', label: 'Strategy', icon: BarChart2, visible: true },
     { id: 'google', label: 'Google Ads', icon: Search, visible: !!data.google_ads },
     { id: 'linkedin', label: 'LinkedIn Ads', icon: Linkedin, visible: !!data.linkedin_ads },
+    { id: 'email', label: 'Email', icon: Mail, visible: !!data.email_campaign },
     { id: 'creative', label: 'Angles & Brand', icon: Lightbulb, visible: true },
     { id: 'optimization', label: 'Optimization', icon: TrendingUp, visible: true },
   ];
@@ -219,25 +241,42 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
              {/* Audience Targeting */}
             <div className={`${cardClasses} p-6`}>
               <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                <Users className="w-5 h-5 text-[#3ECF8E]" /> Audience Targeting Recommendations
+                <Users className="w-5 h-5 text-[#3ECF8E]" /> Audience Targeting Strategy
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              <div className="mb-6 p-4 bg-[#18181b] border border-[#27272a] rounded-lg flex gap-3 items-start">
+                <Info className="w-5 h-5 text-[#3ECF8E] flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2">In-Market Segments</h4>
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-1">Strategic Intent</h4>
+                  <p className="text-sm text-[#d4d4d8] leading-relaxed italic">
+                    {data.google_ads.audience_targeting.strategic_note}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">In-Market</h4>
                   <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
                     {data.google_ads.audience_targeting.in_market.map((item, i) => <li key={i}>{item}</li>)}
                   </ul>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2">Affinity Segments</h4>
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">Affinity</h4>
                    <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
                     {data.google_ads.audience_targeting.affinity.map((item, i) => <li key={i}>{item}</li>)}
                   </ul>
                 </div>
                  <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2">Demographics</h4>
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">Demographics</h4>
                    <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
                     {data.google_ads.audience_targeting.demographics.map((item, i) => <li key={i}>{item}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">Life Events</h4>
+                   <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
+                    {data.google_ads.audience_targeting.life_events.map((item, i) => <li key={i}>{item}</li>)}
                   </ul>
                 </div>
               </div>
@@ -384,6 +423,60 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
           </div>
         );
 
+      case 'email':
+        if (!data.email_campaign) return null;
+        return (
+          <div className="space-y-8 animate-fadeIn">
+            <div className={`${cardClasses} p-6 border-l-4 border-l-[#3ECF8E]`}>
+              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <Send className="w-5 h-5 text-[#3ECF8E]" /> Outreach Strategy & Targeting
+              </h3>
+              <p className="text-sm text-[#d4d4d8] leading-relaxed italic">{data.email_campaign.targeting_notes}</p>
+            </div>
+
+            <div className="space-y-6">
+              <h3 className={headerTextClasses}>Cold Email Variations</h3>
+              <div className="grid grid-cols-1 gap-6">
+                {data.email_campaign.variations.map((v: EmailVariation, idx: number) => (
+                  <div key={idx} className={`${cardClasses} flex flex-col hover:border-[#3f3f46] transition-colors`}>
+                    <div className="p-4 bg-[#27272a] border-b border-[#3f3f46] flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-[#a1a1aa] text-sm">Variation {idx + 1}</span>
+                        <span className="text-[10px] bg-[#3ECF8E]/10 text-[#3ECF8E] px-2 py-0.5 rounded border border-[#3ECF8E]/20 uppercase font-bold">{v.angle}</span>
+                      </div>
+                      <Mail className="w-4 h-4 text-[#3ECF8E]" />
+                    </div>
+                    <div className="p-6 space-y-4 bg-[#121212]">
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <p className="text-[10px] text-[#71717a] uppercase tracking-wide">Subject Line</p>
+                          <CopyButton text={v.subject_line} />
+                        </div>
+                        <p className="text-md font-bold text-white">{v.subject_line}</p>
+                      </div>
+                      <div className="border-t border-[#27272a] pt-4">
+                        <div className="flex justify-between items-start mb-2">
+                          <p className="text-[10px] text-[#71717a] uppercase tracking-wide">Email Body</p>
+                          <CopyButton text={v.body_text} />
+                        </div>
+                        <div className="text-sm text-[#d4d4d8] leading-relaxed whitespace-pre-wrap font-mono p-4 bg-[#0f0f0f] rounded border border-[#27272a]">
+                          {v.body_text}
+                        </div>
+                      </div>
+                      <div className="pt-2 flex items-center gap-4">
+                        <div className="flex-1">
+                           <p className="text-[10px] text-[#71717a] uppercase mb-1">Low-Friction CTA</p>
+                           <p className="text-sm text-[#3ECF8E] font-bold">{v.cta}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
       case 'creative':
          return (
           <div className="space-y-6 animate-fadeIn">
@@ -516,7 +609,7 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
     <div className="max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-3xl font-bold text-white">
-           {data.google_ads || data.linkedin_ads ? "Campaign Generated" : "Draft Project"}
+           {data.google_ads || data.linkedin_ads || data.email_campaign ? "Campaign Generated" : "Draft Project"}
         </h2>
         <div className="flex gap-3">
             <button

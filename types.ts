@@ -34,6 +34,8 @@ export interface GoogleAdsData {
     in_market: string[];
     affinity: string[];
     demographics: string[];
+    life_events: string[];
+    strategic_note: string;
   };
   ad_copy: {
     headlines: string[]; // Exactly 5, max 30 chars
@@ -58,6 +60,18 @@ export interface LinkedInAdsData {
     industries: string[];
   };
   variations: LinkedInAdVariation[];
+}
+
+export interface EmailVariation {
+  angle: string;
+  subject_line: string;
+  body_text: string;
+  cta: string;
+}
+
+export interface EmailCampaignData {
+  targeting_notes: string;
+  variations: EmailVariation[];
 }
 
 export interface CreativeAngles {
@@ -93,6 +107,7 @@ export interface GeneratedCampaign {
   strategy: CampaignStrategy;
   google_ads?: GoogleAdsData;
   linkedin_ads?: LinkedInAdsData;
+  email_campaign?: EmailCampaignData;
   creative_angles: CreativeAngles;
   optimization: OptimizationData;
 }
