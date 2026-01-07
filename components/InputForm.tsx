@@ -73,18 +73,12 @@ const BUDGET_PERIODS = [
   "Event"
 ];
 
+// Matches Supabase Enum: brand_tone_type
 const BRAND_TONES = [
   "Professional",
-  "Friendly / Casual",
-  "Authoritative / Expert",
-  "Urgent / Action-Oriented",
-  "Empathetic / Supportive",
-  "Witty / Humorous",
-  "Luxury / Exclusive",
-  "Minimalist / Clean",
-  "Educational / Informative",
-  "Developer-centric / Technical",
-  "Bold / Disruptive"
+  "Friendly",
+  "Technical",
+  "Bold"
 ];
 
 const AVAILABLE_PLATFORMS = ["Google Ads", "LinkedIn Ads", "Email Campaign"];
@@ -417,7 +411,7 @@ export const InputForm: React.FC<InputFormProps> = ({ inputs, setInputs, onSubmi
                         return (
                           <div 
                             key={opt} 
-                            className={`px-4 py-2 text-sm cursor-pointer hover:bg-[#27272a] transition-colors flex items-center justify-between ${isSelected ? 'text-[#3ECF8E] bg-[#3ECF8E]/5' : 'text-[#ededed]'}`}
+                            className={`px-4 py-2 text-sm cursor-pointer hover:bg-[#27272a] transition-colors flex items-center justify-center ${isSelected ? 'text-[#3ECF8E] bg-[#3ECF8E]/5' : 'text-[#ededed]'}`}
                             onClick={() => toggleIcp(opt)}
                           >
                             <span>{opt}</span>

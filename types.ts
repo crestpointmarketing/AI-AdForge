@@ -33,8 +33,10 @@ export interface GoogleAdsData {
   audience_targeting: {
     in_market: string[];
     affinity: string[];
-    demographics: string[];
+    detailed_demographics: string[];
     life_events: string[];
+    custom_segments: string[];
+    search_themes: string[];
     strategic_note: string;
   };
   ad_copy: {

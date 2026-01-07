@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { GeneratedCampaign, LinkedInAdVariation, EmailVariation } from '../types';
-import { CheckCircle, Copy, BarChart2, Search, Linkedin, Mail, Lightbulb, TrendingUp, Target, RefreshCw, Users, Palette, MousePointer, Download, ArrowLeft, Edit, Info, Send } from 'lucide-react';
+import { CheckCircle, Copy, BarChart2, Search, Linkedin, Mail, Lightbulb, TrendingUp, Target, RefreshCw, Users, Palette, MousePointer, Download, ArrowLeft, Edit, Info, Send, UserCheck, Zap, Hash } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 interface CampaignDisplayProps {
@@ -80,8 +80,10 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
         ['Google Ads', 'Ad Copy', 'CTA', `"${data.google_ads.ad_copy.call_to_action}"`],
         ...data.google_ads.audience_targeting.in_market.map(item => ['Google Ads', 'Audience', 'In-Market', item]),
         ...data.google_ads.audience_targeting.affinity.map(item => ['Google Ads', 'Audience', 'Affinity', item]),
-        ...data.google_ads.audience_targeting.demographics.map(item => ['Google Ads', 'Audience', 'Demographics', item]),
+        ...data.google_ads.audience_targeting.detailed_demographics.map(item => ['Google Ads', 'Audience', 'Detailed Demographics', item]),
         ...data.google_ads.audience_targeting.life_events.map(item => ['Google Ads', 'Audience', 'Life Event', item]),
+        ...data.google_ads.audience_targeting.custom_segments.map(item => ['Google Ads', 'Audience', 'Custom Segment', item]),
+        ...data.google_ads.audience_targeting.search_themes.map(item => ['Google Ads', 'Audience', 'Search Theme', item]),
         ['Google Ads', 'Audience', 'Strategic Note', `"${data.google_ads.audience_targeting.strategic_note}"`]
       );
     }
@@ -238,45 +240,110 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
                 </div>
              </div>
              
-             {/* Audience Targeting */}
+             {/* Audience Targeting Expansion */}
             <div className={`${cardClasses} p-6`}>
               <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#3ECF8E]" /> Audience Targeting Strategy
               </h3>
               
-              <div className="mb-6 p-4 bg-[#18181b] border border-[#27272a] rounded-lg flex gap-3 items-start">
+              <div className="mb-8 p-4 bg-[#18181b] border border-[#27272a] rounded-lg flex gap-3 items-start">
                 <Info className="w-5 h-5 text-[#3ECF8E] flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-1">Strategic Intent</h4>
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-1">Targeting Methodology</h4>
                   <p className="text-sm text-[#d4d4d8] leading-relaxed italic">
                     {data.google_ads.audience_targeting.strategic_note}
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">In-Market</h4>
-                  <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
-                    {data.google_ads.audience_targeting.in_market.map((item, i) => <li key={i}>{item}</li>)}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {/* Search Themes Section */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-[#3ECF8E] uppercase flex items-center gap-2 pb-1 border-b border-[#27272a]">
+                    <Hash className="w-3.5 h-3.5" /> Search Themes (PMax)
+                  </h4>
+                  <ul className="space-y-2">
+                    {data.google_ads.audience_targeting.search_themes.map((theme, i) => (
+                      <li key={i} className="text-sm text-[#d4d4d8] flex items-center gap-2">
+                        <div className="w-1 h-1 bg-[#3ECF8E] rounded-full"></div>
+                        {theme}
+                      </li>
+                    ))}
                   </ul>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">Affinity</h4>
-                   <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
-                    {data.google_ads.audience_targeting.affinity.map((item, i) => <li key={i}>{item}</li>)}
+
+                {/* Custom Segments Section */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-[#3ECF8E] uppercase flex items-center gap-2 pb-1 border-b border-[#27272a]">
+                    <Zap className="w-3.5 h-3.5" /> Custom Segments
+                  </h4>
+                  <ul className="space-y-2">
+                    {data.google_ads.audience_targeting.custom_segments.map((segment, i) => (
+                      <li key={i} className="text-sm text-[#d4d4d8] flex items-center gap-2">
+                        <div className="w-1 h-1 bg-[#3ECF8E] rounded-full"></div>
+                        {segment}
+                      </li>
+                    ))}
                   </ul>
                 </div>
-                 <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">Demographics</h4>
-                   <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
-                    {data.google_ads.audience_targeting.demographics.map((item, i) => <li key={i}>{item}</li>)}
+
+                {/* In-Market Section */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-[#3ECF8E] uppercase flex items-center gap-2 pb-1 border-b border-[#27272a]">
+                    <Target className="w-3.5 h-3.5" /> In-Market Segments
+                  </h4>
+                  <ul className="space-y-2">
+                    {data.google_ads.audience_targeting.in_market.map((item, i) => (
+                      <li key={i} className="text-sm text-[#d4d4d8] flex items-center gap-2">
+                        <div className="w-1 h-1 bg-[#3ECF8E] rounded-full"></div>
+                        {item}
+                      </li>
+                    ))}
                   </ul>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#71717a] uppercase mb-2 border-b border-[#27272a] pb-1">Life Events</h4>
-                   <ul className="list-disc list-inside text-sm text-[#d4d4d8] space-y-1">
-                    {data.google_ads.audience_targeting.life_events.map((item, i) => <li key={i}>{item}</li>)}
+
+                {/* Affinity Section */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase flex items-center gap-2 pb-1 border-b border-[#27272a]">
+                    <Palette className="w-3.5 h-3.5" /> Affinity Audiences
+                  </h4>
+                  <ul className="space-y-2">
+                    {data.google_ads.audience_targeting.affinity.map((item, i) => (
+                      <li key={i} className="text-sm text-[#a1a1aa] flex items-center gap-2">
+                        <div className="w-1 h-1 bg-[#52525b] rounded-full"></div>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Detailed Demographics */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase flex items-center gap-2 pb-1 border-b border-[#27272a]">
+                    <UserCheck className="w-3.5 h-3.5" /> Detailed Demographics
+                  </h4>
+                  <ul className="space-y-2">
+                    {data.google_ads.audience_targeting.detailed_demographics.map((item, i) => (
+                      <li key={i} className="text-sm text-[#a1a1aa] flex items-center gap-2">
+                        <div className="w-1 h-1 bg-[#52525b] rounded-full"></div>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Life Events */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-[#71717a] uppercase flex items-center gap-2 pb-1 border-b border-[#27272a]">
+                    <RefreshCw className="w-3.5 h-3.5" /> Relevant Life Events
+                  </h4>
+                  <ul className="space-y-2">
+                    {data.google_ads.audience_targeting.life_events.map((item, i) => (
+                      <li key={i} className="text-sm text-[#a1a1aa] flex items-center gap-2">
+                        <div className="w-1 h-1 bg-[#52525b] rounded-full"></div>
+                        {item}
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>

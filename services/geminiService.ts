@@ -1,8 +1,8 @@
-import { GoogleGenAI, Type, Schema } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 import { UserInputs, GeneratedCampaign } from "../types";
 
 // Component Schemas
-const strategySchema: Schema = {
+const strategySchema = {
   type: Type.OBJECT,
   properties: {
     objective: { type: Type.STRING },
@@ -13,7 +13,7 @@ const strategySchema: Schema = {
   required: ["objective", "value_proposition", "funnel_alignment", "primary_kpi"],
 };
 
-const googleAdsSchema: Schema = {
+const googleAdsSchema = {
   type: Type.OBJECT,
   properties: {
     top_keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
@@ -32,11 +32,13 @@ const googleAdsSchema: Schema = {
       properties: {
         in_market: { type: Type.ARRAY, items: { type: Type.STRING } },
         affinity: { type: Type.ARRAY, items: { type: Type.STRING } },
-        demographics: { type: Type.ARRAY, items: { type: Type.STRING } },
+        detailed_demographics: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Parental status, household income, homeownership, education level" },
         life_events: { type: Type.ARRAY, items: { type: Type.STRING } },
+        custom_segments: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Keywords, URLs, or apps related to user interests" },
+        search_themes: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Guidance for AI-driven campaigns like Performance Max" },
         strategic_note: { type: Type.STRING, description: "Strategic reasoning for these audience selections" },
       },
-      required: ["in_market", "affinity", "demographics", "life_events", "strategic_note"],
+      required: ["in_market", "affinity", "detailed_demographics", "life_events", "custom_segments", "search_themes", "strategic_note"],
     },
     ad_copy: {
       type: Type.OBJECT,
@@ -52,7 +54,7 @@ const googleAdsSchema: Schema = {
   required: ["top_keywords", "keywords", "negative_keywords", "audience_targeting", "ad_copy"],
 };
 
-const linkedinAdsSchema: Schema = {
+const linkedinAdsSchema = {
   type: Type.OBJECT,
   properties: {
     targeting: {
@@ -82,7 +84,7 @@ const linkedinAdsSchema: Schema = {
   required: ["targeting", "variations"],
 };
 
-const emailCampaignSchema: Schema = {
+const emailCampaignSchema = {
   type: Type.OBJECT,
   properties: {
     targeting_notes: { type: Type.STRING, description: "Advice on how to find and segment the email list for these specific emails" },
@@ -103,7 +105,7 @@ const emailCampaignSchema: Schema = {
   required: ["targeting_notes", "variations"],
 };
 
-const creativeAnglesSchema: Schema = {
+const creativeAnglesSchema = {
   type: Type.OBJECT,
   properties: {
     pain_point: { type: Type.STRING },
@@ -123,7 +125,7 @@ const creativeAnglesSchema: Schema = {
   required: ["pain_point", "benefit_driven", "roi_driven", "authority", "brand_colors"],
 };
 
-const optimizationSchema: Schema = {
+const optimizationSchema = {
   type: Type.OBJECT,
   properties: {
     ab_test_recommendation: { type: Type.STRING },
@@ -143,7 +145,7 @@ const optimizationSchema: Schema = {
 
 export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCampaign> => {
   const apiKey = process.env.API_KEY;
-  if (!apiKey) throw new Error("API Key is missing");
+  if (!apiKey) throw new Error("API Key is missing. Please ensure it is configured in your environment.");
 
   const ai = new GoogleGenAI({ apiKey });
 
@@ -152,7 +154,7 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
   const includeEmail = inputs.platforms.includes("Email Campaign");
 
   // Dynamically build the schema
-  const properties: Record<string, Schema> = {
+  const properties: Record<string, any> = {
     strategy: strategySchema,
     creative_angles: creativeAnglesSchema,
     optimization: optimizationSchema,
@@ -174,7 +176,7 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
     required.push("email_campaign");
   }
 
-  const campaignSchema: Schema = {
+  const campaignSchema = {
     type: Type.OBJECT,
     properties: properties,
     required: required,
@@ -191,7 +193,7 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
     3. Google Ads Descriptions: EXACTLY 5 descriptions. MAX 90 characters each.
     4. Google Ads Call to Action: Provide 1 clear CTA (e.g., "Sign Up Now", "Get Started").
     5. Keywords: You MUST provide a dedicated list of the top 10 most important keywords.
-    6. Audience Targeting: Suggest highly specific In-Market, Affinity, Demographics, and Life Events segments available in Google Ads. Provide a strategic note explaining the logic based on the user's industry and goal.
+    6. Audience Targeting: Suggest highly specific In-Market, Affinity, Detailed Demographics, Life Events, Custom Segments (based on keywords/interests), and Search Themes available in Google Ads. Provide a strategic note explaining the logic based on the user's industry and goal.
     ` : ''}
     ${includeEmail ? `
     7. Email Campaign: Generate 3 high-converting cold email variations to hook the ICP. Focus on brevity, personalization hooks, and a low-friction CTA. Use placeholders like [First Name] and [Company].
@@ -220,7 +222,7 @@ export const generateCampaign = async (inputs: UserInputs): Promise<GeneratedCam
     
     The output must define:
     - Strategy
-    ${includeGoogle ? '- Google Ads (10 top priority keywords, high/mid/long-tail lists, headlines, descriptions, CTA, and highly targeted audience segments)' : ''}
+    ${includeGoogle ? '- Google Ads (10 top priority keywords, high/mid/long-tail lists, headlines, descriptions, CTA, and highly targeted audience segments covering In-market, Affinity, Detailed Demographics, Life Events, Custom Segments, and Search Themes)' : ''}
     ${includeLinkedin ? '- LinkedIn Assets (Targeting, Variations)' : ''}
     ${includeEmail ? '- Cold Email Campaign (3 variations for outreach, targeting advice)' : ''}
     - Creative Angles
