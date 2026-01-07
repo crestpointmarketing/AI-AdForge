@@ -462,29 +462,44 @@ export const CampaignDisplay: React.FC<CampaignDisplayProps> = ({ data, onReset,
             <div className="space-y-6">
               <h3 className={headerTextClasses}>Ad Variations</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {data.linkedin_ads.variations.map((variation: LinkedInAdVariation, idx: number) => (
-                  <div key={idx} className={`${cardClasses} flex flex-col hover:border-[#3f3f46] transition-colors`}>
-                    <div className="p-4 bg-[#27272a] border-b border-[#3f3f46] flex justify-between items-center">
-                      <span className="font-semibold text-[#a1a1aa] text-sm">Variation {idx + 1}</span>
-                      <Linkedin className="w-4 h-4 text-[#0077B5]" />
+                {data.linkedin_ads.variations.map((variation: LinkedInAdVariation, idx: number) => {
+                  const combinedHeadlineText = [
+                    variation.short_headline,
+                    variation.long_headline,
+                  ].filter(Boolean).join('\n\n');
+
+                  return (
+                    <div key={idx} className={`${cardClasses} flex flex-col hover:border-[#3f3f46] transition-colors`}>
+                      <div className="p-4 bg-[#27272a] border-b border-[#3f3f46] flex justify-between items-center">
+                        <span className="font-semibold text-[#a1a1aa] text-sm">Variation {idx + 1}</span>
+                        <Linkedin className="w-4 h-4 text-[#0077B5]" />
+                      </div>
+                      <div className="p-5 flex-1 space-y-4">
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                              <p className="text-[10px] text-[#71717a] uppercase tracking-wide">Primary Text</p>
+                              <CopyButton text={variation.primary_text} />
+                          </div>
+                          <p className="text-sm text-[#ededed] leading-relaxed whitespace-pre-wrap">{variation.primary_text}</p>
+                        </div>
+                        <div className="bg-[#121212] p-3 rounded border border-[#27272a]">
+                           <div className="flex justify-between items-start gap-2">
+                              <div className="flex-1 min-w-0">
+                                  <p className="font-semibold text-[#ededed] text-sm mb-1">{variation.short_headline}</p>
+                                  {variation.long_headline && <p className="text-[#a1a1aa] text-xs">{variation.long_headline}</p>}
+                              </div>
+                              <CopyButton text={combinedHeadlineText} />
+                           </div>
+                        </div>
+                        <div className="pt-2">
+                          <button className="w-full py-2 bg-[#121212] border border-[#3f3f46] text-[#ededed] font-medium rounded hover:bg-[#27272a] transition-colors text-sm">
+                            {variation.cta}
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                    <div className="p-5 flex-1 space-y-4">
-                      <div>
-                        <p className="text-[10px] text-[#71717a] mb-1 uppercase tracking-wide">Primary Text</p>
-                        <p className="text-sm text-[#ededed] leading-relaxed">{variation.primary_text}</p>
-                      </div>
-                      <div className="bg-[#121212] p-3 rounded border border-[#27272a]">
-                         <p className="font-semibold text-[#ededed] text-sm mb-1">{variation.short_headline}</p>
-                         {variation.long_headline && <p className="text-[#a1a1aa] text-xs truncate">{variation.long_headline}</p>}
-                      </div>
-                      <div className="pt-2">
-                        <button className="w-full py-2 bg-[#121212] border border-[#3f3f46] text-[#ededed] font-medium rounded hover:bg-[#27272a] transition-colors text-sm">
-                          {variation.cta}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
